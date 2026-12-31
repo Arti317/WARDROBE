@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="Ton dressing virtuel : organise tes vêtements et compose tes tenues.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>WARDROBE — Mon dressing</title>
+<style>
+:root{--bg:#090d18;--panel:#111827;--panel2:#172235;--line:#25334a;--text:#eef4ff;--muted:#91a1bb;--blue:#5ba7ff;--cyan:#63e4e8;--danger:#ff6b7b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% -10%,#15345a 0,transparent 35%),var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{max-width:1180px;margin:auto;padding:28px 22px 18px;display:flex;align-items:center;justify-content:space-between;gap:15px}
+.brand{font-size:13px;letter-spacing:4px;font-weight:900;color:var(--cyan)}h1{font-size:clamp(27px,5vw,42px);margin:7px 0 4px;letter-spacing:-1.5px}.sub{color:var(--muted);font-size:14px}
+.header-actions{display:flex;gap:9px;flex-wrap:wrap}
+button,.btn{border:0;border-radius:12px;padding:12px 16px;font-weight:750;cursor:pointer;font-size:13px;transition:.18s}
+button:hover,.btn:hover{transform:translateY(-1px);filter:brightness(1.1)}
+.primary{background:linear-gradient(120deg,var(--blue),var(--cyan));color:#07111d}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}
+main{max-width:1180px;margin:auto;padding:0 22px 50px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0 24px}.stat{background:#101a2a;border:1px solid var(--line);border-radius:16px;padding:16px}.stat strong{font-size:25px;display:block}.stat span{font-size:12px;color:var(--muted)}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:16px}.search{flex:1;min-width:180px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--text);outline:none}.search:focus,input:focus,select:focus,textarea:focus{border-color:var(--blue)}
+select{background:var(--panel);color:var(--text);border:1px solid var(--line);padding:12px;border-radius:12px;outline:none}
+.tabs{display:flex;gap:7px;overflow:auto;padding-bottom:5px;margin-bottom:17px}.tab{white-space:nowrap;background:transparent;border:1px solid var(--line);color:var(--muted);padding:9px 13px}.tab.active{background:#18304c;color:#dff4ff;border-color:#37628a}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:14px}.card{background:linear-gradient(160deg,#142034,#0f1726);border:1px solid var(--line);border-radius:17px;overflow:hidden;position:relative}.photo{height:190px;background:linear-gradient(145deg,#1d2b40,#111a29);display:flex;align-items:center;justify-content:center;overflow:hidden}.photo img{width:100%;height:100%;object-fit:cover}.placeholder{font-size:44px;opacity:.7}.info{padding:12px}.name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.meta{font-size:11px;color:var(--muted);margin-top:5px}.tag{display:inline-block;font-size:10px;color:#bcecff;background:#17324b;border-radius:20px;padding:4px 8px;margin-top:9px}.delete{position:absolute;top:9px;right:9px;background:#0a1220d9;color:#fff;padding:7px 9px;border:1px solid #ffffff25;border-radius:9px}
+.empty{grid-column:1/-1;text-align:center;padding:55px 20px;border:1px dashed #34445c;border-radius:18px;color:var(--muted)}.empty b{display:block;color:var(--text);font-size:17px;margin-bottom:7px}
+.modal-backdrop{position:fixed;inset:0;background:#02050bd9;display:none;align-items:center;justify-content:center;padding:16px;z-index:5}.modal-backdrop.show{display:flex}.modal{width:min(480px,100%);max-height:92vh;overflow:auto;background:#111b2b;border:1px solid var(--line);border-radius:20px;padding:21px;box-shadow:0 25px 90px #0009}.modal h2{margin:0 0 5px}.hint{color:var(--muted);font-size:12px;margin:0 0 18px}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:12px;color:#b8c7dc;font-weight:700}.field input,.field select,.field textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#0b1422;color:var(--text);font:inherit;outline:none}.field textarea{resize:vertical}.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.preview{width:100%;height:130px;object-fit:contain;background:#0b1422;border:1px dashed var(--line);border-radius:12px;display:none}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.outfit{display:none;margin:20px 0;background:linear-gradient(120deg,#122b43,#132033);border:1px solid #2c5271;border-radius:18px;padding:17px}.outfit.show{display:block}.outfit h3{margin:0 0 5px}.outfit p{margin:0;color:var(--muted);font-size:12px}.outfit-items{display:flex;gap:10px;overflow:auto;margin-top:13px}.outfit-item{min-width:105px;width:105px}.outfit-item img{width:100%;height:100px;object-fit:cover;border-radius:10px;background:#0a1422}.outfit-item span{display:block;font-size:11px;margin-top:5px}
+footer{text-align:center;color:#64758f;font-size:11px;padding:25px}
+@media(max-width:600px){header{align-items:flex-start;flex-direction:column}.header-actions{width:100%}.header-actions button{flex:1}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:21px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.photo{height:155px}.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+ <div><div class="brand">W A R D R O B E</div><h1>Mon dressing.</h1><div class="sub">Tous tes vêtements, réunis au même endroit.</div></div>
+ <div class="header-actions"><button class="secondary" id="installBtn" style="display:none">↓ Installer l’app</button><button class="secondary" id="outfitBtn">✦ Composer une tenue</button><button class="primary" id="addBtn">＋ Ajouter un vêtement</button></div>
+</header>
+<main>
+ <section class="stats">
+  <div class="stat"><strong id="total">0</strong><span>PIÈCES AU TOTAL</span></div>
+  <div class="stat"><strong id="categories">0</strong><span>CATÉGORIES</span></div>
+  <div class="stat"><strong id="visible">0</strong><span>PIÈCES AFFICHÉES</span></div>
+ </section>
+ <section class="outfit" id="outfitPanel"><h3>✦ Une idée de tenue</h3><p>Une combinaison choisie parmi les vêtements de ton dressing.</p><div class="outfit-items" id="outfitItems"></div></section>
+ <div class="toolbar">
+  <input class="search" id="search" placeholder="Rechercher un vêtement…">
+  <select id="sort"><option value="recent">Plus récents</option><option value="az">Nom A → Z</option></select>
+ </div>
+ <nav class="tabs" id="tabs">
+  <button class="tab active" data-cat="Tous">Tout</button><button class="tab" data-cat="Hauts">Hauts</button><button class="tab" data-cat="Bas">Bas</button><button class="tab" data-cat="Chaussures">Chaussures</button><button class="tab" data-cat="Vestes">Vestes</button><button class="tab" data-cat="Accessoires">Accessoires</button><button class="tab" data-cat="Autres">Autres</button>
+ </nav>
+ <section class="grid" id="grid"></section>
+</main>
+<footer>WARDROBE · Tes données restent enregistrées dans ce navigateur.</footer>
+
+<div class="modal-backdrop" id="modal">
+ <form class="modal" id="clothingForm">
+  <h2>Ajouter une pièce</h2><p class="hint">Ajoute une photo et quelques informations pour retrouver facilement tes vêtements.</p>
+  <div class="field"><label for="photo">Photo du vêtement</label><input id="photo" type="file" accept="image/*"><img class="preview" id="preview" alt="Aperçu de la photo"></div>
+  <div class="field"><label for="name">Nom *</label><input id="name" required maxlength="50" placeholder="Ex. Hoodie noir"></div>
+  <div class="row">
+   <div class="field"><label for="category">Catégorie</label><select id="category"><option>Hauts</option><option>Bas</option><option>Chaussures</option><option>Vestes</option><option>Accessoires</option><option>Autres</option></select></div>
+   <div class="field"><label for="color">Couleur</label><input id="color" maxlength="30" placeholder="Noir"></div>
+  </div>
+  <div class="row">
+   <div class="field"><label for="season">Saison</label><select id="season"><option>Toute l'année</option><option>Printemps</option><option>Été</option><option>Automne</option><option>Hiver</option></select></div>
+   <div class="field"><label for="style">Style</label><select id="style"><option>Casual</option><option>Sport</option><option>Streetwear</option><option>Élégant</option><option>Autre</option></select></div>
+  </div>
+  <div class="field"><label for="notes">Notes (facultatif)</label><textarea id="notes" rows="2" placeholder="Marque, taille, idée d'association…"></textarea></div>
+  <div class="modal-actions"><button type="button" class="secondary" id="cancelBtn">Annuler</button><button class="primary" type="submit">Enregistrer</button></div>
+ </form>
+</div>
+<script>
+const KEY='wardrobe_items_v1';
+let items=[];
+try{items=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){items=[]}
+let active='Tous', photoData='';
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(KEY,JSON.stringify(items))}catch(e){alert("Le stockage est plein. Essaie une photo plus légère ou supprime quelques pièces.")}}
+function esc(s=''){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function render(){
+ const q=$('search').value.toLowerCase().trim();
+ let shown=items.filter(x=>(active==='Tous'||x.category===active)&&[x.name,x.color,x.style,x.season,x.notes].join(' ').toLowerCase().includes(q));
+ if($('sort').value==='az')shown.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+ else shown.sort((a,b)=>b.created-a.created);
+ $('total').textContent=items.length;$('categories').textContent=new Set(items.map(x=>x.category)).size;$('visible').textContent=shown.length;
+ $('grid').innerHTML=shown.length?shown.map(x=>`<article class="card"><button class="delete" title="Supprimer" data-delete="${x.id}">✕</button><div class="photo">${x.photo?`<img src="${x.photo}" alt="${esc(x.name)}">`:`<div class="placeholder">👕</div>`}</div><div class="info"><div class="name">${esc(x.name)}</div><div class="meta">${esc(x.color||'Couleur non précisée')} · ${esc(x.style||'Casual')}</div><span class="tag">${esc(x.category)} · ${esc(x.season)}</span></div></article>`).join(''):`<div class="empty"><b>${items.length?'Aucun résultat':'Ton dressing est encore vide'}</b>${items.length?'Essaie une autre recherche ou catégorie.':'Ajoute ton premier vêtement pour commencer.'}</div>`;
+}
+function openModal(){$('modal').classList.add('show');$('name').focus()}
+function closeModal(){$('modal').classList.remove('show');$('clothingForm').reset();photoData='';$('preview').style.display='none'}
+$('addBtn').onclick=openModal;$('cancelBtn').onclick=closeModal;
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))closeModal()});
+$('photo').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(f.size>5*1024*1024){alert('Choisis une image de moins de 5 Mo.');e.target.value='';return}const r=new FileReader();r.onload=()=>{photoData=r.result;$('preview').src=photoData;$('preview').style.display='block'};r.readAsDataURL(f)});
+$('clothingForm').addEventListener('submit',e=>{e.preventDefault();items.push({id:Date.now().toString(),name:$('name').value.trim(),category:$('category').value,color:$('color').value.trim(),season:$('season').value,style:$('style').value,notes:$('notes').value.trim(),photo:photoData,created:Date.now()});save();closeModal();render()});
+$('grid').addEventListener('click',e=>{const b=e.target.closest('[data-delete]');if(!b)return;if(confirm('Supprimer ce vêtement du dressing ?')){items=items.filter(x=>x.id!==b.dataset.delete);save();render()}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;active=b.dataset.cat;document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t===b));render()});
+$('search').addEventListener('input',render);$('sort').addEventListener('change',render);
+$('outfitBtn').onclick=()=>{const pool=items.filter(x=>x.category!=='Accessoires'&&x.category!=='Autres');if(pool.length<2){alert('Ajoute au moins deux vêtements pour composer une tenue.');return}const cats=['Hauts','Bas','Chaussures','Vestes'];let picks=[];cats.forEach(c=>{const a=pool.filter(x=>x.category===c);if(a.length&& (c!=='Vestes'||Math.random()>.45))picks.push(a[Math.floor(Math.random()*a.length)])});if(picks.length<2){picks=pool.slice().sort(()=>Math.random()-.5).slice(0,Math.min(3,pool.length))}$('outfitItems').innerHTML=picks.map(x=>`<div class="outfit-item">${x.photo?`<img src="${x.photo}" alt="">`:`<div class="photo" style="height:100px;border-radius:10px">👕</div>`}<span>${esc(x.name)}</span></div>`).join('');$('outfitPanel').classList.add('show');$('outfitPanel').scrollIntoView({behavior:'smooth',block:'nearest'})};
+render();
+
+// Installation de l'application (Chrome/Android et navigateurs compatibles).
+let installPrompt = null;
+const installButton = document.getElementById('installBtn');
+window.addEventListener('beforeinstallprompt', (event) => {
+  event.preventDefault();
+  installPrompt = event;
+  installButton.style.display = 'inline-block';
+});
+installButton.addEventListener('click', async () => {
+  if (!installPrompt) return;
+  installPrompt.prompt();
+  await installPrompt.userChoice;
+  installPrompt = null;
+  installButton.style.display = 'none';
+});
+window.addEventListener('appinstalled', () => {
+  installButton.style.display = 'none';
+});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(console.error));
+}
+</script>
+</body>
+</html>
